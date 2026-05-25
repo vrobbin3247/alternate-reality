@@ -23,3 +23,65 @@ input,
 select {
   font: inherit;
 }
+
+#root {
+  min-height: 100vh;
+}
+
+.editor-button {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 0.375rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(38 38 38);
+  padding: 0 0.875rem;
+  color: rgb(245 245 245);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 1;
+  transition:
+    border-color 140ms ease,
+    background 140ms ease,
+    color 140ms ease,
+    opacity 140ms ease;
+}
+
+.editor-button:hover:not(:disabled) {
+  border-color: rgb(251 146 60 / 0.7);
+  background: rgb(50 50 50);
+}
+
+.editor-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.editor-button-primary {
+  border-color: rgb(251 146 60 / 0.8);
+  background: rgb(234 88 12);
+  color: white;
+}
+
+.editor-button-primary:hover:not(:disabled) {
+  background: rgb(249 115 22);
+}
+
+.stage-shell {
+  overflow: hidden;
+  border-radius: 0.5rem;
+  background:
+    linear-gradient(45deg, rgb(38 38 38) 25%, transparent 25%),
+    linear-gradient(-45deg, rgb(38 38 38) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, rgb(38 38 38) 75%),
+    linear-gradient(-45deg, transparent 75%, rgb(38 38 38) 75%),
+    rgb(23 23 23);
+  background-position:
+    0 0,
+    0 8px,
+    8px -8px,
+    -8px 0;
+  background-size: 16px 16px;
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.42);
+}
