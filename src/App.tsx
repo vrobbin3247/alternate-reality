@@ -166,7 +166,7 @@ function App() {
   );
 
   return (
-    <main className="flex min-h-screen flex-col bg-[#101010] text-neutral-50">
+    <main className="app-root">
       <Toolbar
         imageName={image?.name}
         hasImage={Boolean(image)}
