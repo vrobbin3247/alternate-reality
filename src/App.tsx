@@ -1,7 +1,9 @@
 import type Konva from 'konva';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { EditorCanvas } from './components/EditorCanvas';
-import { FilterControls } from './components/FilterControls';
+import { FloatingCanvasToolbar } from './components/FloatingCanvasToolbar';
+import { InspectorPanel } from './components/InspectorPanel';
+import { StylePanel } from './components/StylePanel';
 import { Toolbar } from './components/Toolbar';
 import { exportStageAsPng } from './lib/exportCanvas';
 import {
@@ -164,7 +166,7 @@ function App() {
   );
 
   return (
-    <main className="flex min-h-screen flex-col bg-neutral-950 text-neutral-50">
+    <main className="flex min-h-screen flex-col bg-[#101010] text-neutral-50">
       <Toolbar
         imageName={image?.name}
         hasImage={Boolean(image)}
@@ -177,34 +179,51 @@ function App() {
         <div className="border-b border-red-500/20 bg-red-950/50 px-4 py-2 text-sm text-red-100">{error}</div>
       ) : null}
 
-      <div className="flex min-h-0 flex-1 flex-col md:flex-row">
-        <EditorCanvas
-          image={image}
-          imageRevision={imageRevision}
-          panel={panel}
-          filters={filters}
-          aspectRatio={aspectRatio}
-          showEditorChrome={showEditorChrome && isPanelSelected}
-          enablePanelInteraction={showEditorChrome}
-          stageRef={stageRef}
-          onPanelChange={updatePanel}
-          onPanelSelect={() => setIsPanelSelected(true)}
-          onStageSizeChange={setStageSize}
-        />
-        <FilterControls
-          panel={panel}
-          filters={filters}
+      <div className="editor-shell">
+        <StylePanel
           activePresetId={activePresetId}
+          grain={filters.grain}
+          disabled={!image}
+          onPresetSelect={handlePresetSelect}
+          onGrainChange={(grain) => setFilters((currentFilters) => ({ ...currentFilters, grain }))}
+        />
+
+        <section className="canvas-column">
+          <FloatingCanvasToolbar
+            aspectRatio={aspectRatio}
+            disabled={!image}
+            onAspectRatioChange={handleAspectRatioChange}
+            onPlacementSelect={handlePlacementSelect}
+            onResetPanel={handleResetPanel}
+          />
+          <EditorCanvas
+            image={image}
+            imageRevision={imageRevision}
+            panel={panel}
+            filters={filters}
+            aspectRatio={aspectRatio}
+            showEditorChrome={showEditorChrome && isPanelSelected}
+            enablePanelInteraction={showEditorChrome}
+            stageRef={stageRef}
+            onPanelChange={updatePanel}
+            onPanelSelect={() => setIsPanelSelected(true)}
+            onStageSizeChange={setStageSize}
+          />
+          <p className="canvas-hint">Drag to move. Drag corners or edges to resize. Use arrow keys for nudges.</p>
+        </section>
+
+        <InspectorPanel
+          panel={panel}
+          filters={filters}
           aspectRatio={aspectRatio}
           exportScale={exportScale}
           stageSize={stageSize}
           disabled={!image}
           onPanelChange={updatePanel}
           onFiltersChange={setFilters}
-          onPresetSelect={handlePresetSelect}
           onAspectRatioChange={handleAspectRatioChange}
-          onPlacementSelect={handlePlacementSelect}
           onExportScaleChange={setExportScale}
+          onExport={handleExport}
         />
       </div>
     </main>

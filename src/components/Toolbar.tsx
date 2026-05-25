@@ -1,4 +1,4 @@
-import { Download, ImagePlus, RotateCcw } from 'lucide-react';
+import { Download, FolderOpen, RotateCcw } from 'lucide-react';
 import { useRef } from 'react';
 
 type ToolbarProps = {
@@ -13,15 +13,16 @@ export function Toolbar({ imageName, hasImage, onUpload, onResetPanel, onExport 
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   return (
-    <header className="flex flex-col gap-3 border-b border-white/10 bg-neutral-950/95 px-4 py-3 backdrop-blur md:flex-row md:items-center md:justify-between">
-      <div>
-        <h1 className="text-base font-semibold text-white">Alternate Reality</h1>
-        <p className="mt-0.5 max-w-xl truncate text-xs text-neutral-400">
-          {imageName ?? 'One image, one editable poster panel'}
-        </p>
+    <header className="topbar">
+      <div className="topbar-brand">
+        <div className="brand-mark">A</div>
+        <div className="min-w-0">
+          <h1>Alternate Reality</h1>
+          <p>{imageName ?? 'No image selected'}</p>
+        </div>
       </div>
 
-      <div className="flex flex-wrap items-center gap-2">
+      <div className="topbar-actions">
         <input
           ref={inputRef}
           className="hidden"
@@ -35,15 +36,15 @@ export function Toolbar({ imageName, hasImage, onUpload, onResetPanel, onExport 
             event.currentTarget.value = '';
           }}
         />
-        <button className="editor-button editor-button-primary" onClick={() => inputRef.current?.click()}>
-          <ImagePlus size={17} />
+        <button className="editor-button" onClick={() => inputRef.current?.click()}>
+          <FolderOpen size={17} />
           Upload
         </button>
         <button className="editor-button" disabled={!hasImage} onClick={onResetPanel}>
           <RotateCcw size={16} />
           Reset Panel
         </button>
-        <button className="editor-button" disabled={!hasImage} onClick={onExport}>
+        <button className="editor-button editor-button-primary" disabled={!hasImage} onClick={onExport}>
           <Download size={16} />
           Export PNG
         </button>

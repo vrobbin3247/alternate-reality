@@ -121,7 +121,7 @@ export function EditorCanvas({
   const constrainedPanel = clampPanelToBounds(panel, stageSize);
 
   return (
-    <section ref={containerRef} className="flex min-h-[480px] flex-1 items-center justify-center overflow-hidden bg-neutral-900 p-4 md:min-h-0">
+    <section ref={containerRef} className="canvas-stage-wrap">
       {!image ? (
         <div className="grid h-full min-h-[420px] w-full place-items-center rounded-lg border border-dashed border-white/15 bg-neutral-950/60">
           <div className="max-w-xs text-center">
