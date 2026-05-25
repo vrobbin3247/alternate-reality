@@ -1,0 +1,58 @@
+# Alternate Reality
+
+A small web-based image stylizer for creating a rounded rectangular poster-panel effect over an uploaded image.
+
+## Features
+
+- Upload a local image.
+- Preview it on a Konva canvas.
+- Move and resize one rounded rectangular art panel.
+- Stylize only the image crop inside that panel.
+- Adjust posterization, grain, contrast, saturation, blur, opacity, panel size, and corner radius.
+- Export the composed result as a PNG.
+
+## Tech Stack
+
+- React + TypeScript + Vite
+- Tailwind CSS
+- Konva / react-konva
+- HTML Canvas 2D pixel processing
+- lucide-react icons
+
+## Setup
+
+```bash
+npm install
+npm run dev
+```
+
+Build for production:
+
+```bash
+npm run build
+```
+
+Preview the production build:
+
+```bash
+npm run preview
+```
+
+## Usage
+
+1. Click `Upload` and choose an image.
+2. Drag the dashed rectangle to reposition the art panel.
+3. Use the transform handles or the panel controls to resize it.
+4. Tune the filter controls.
+5. Click `Export PNG` to download the current canvas composition.
+
+## MVP Limits
+
+- One image at a time.
+- One editable panel.
+- Export uses the visible canvas composition at high pixel ratio.
+- No backend, database, authentication, AI generation, or WebGL shader pipeline.
+
+## Agent Notes
+
+Agent context and implementation diary files live under `.agents/`. That folder is intentionally ignored by git.
