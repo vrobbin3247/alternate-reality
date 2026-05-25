@@ -42,3 +42,7 @@ export type StylePreset = {
 };
 
 export type AspectRatioId = 'free' | '4:5' | '3:4' | '9:16' | '1:1';
+
+export type PanelPlacementId = 'center' | 'left' | 'right' | 'full-height' | 'portrait-poster' | 'square';
+
+export type ExportScale = 1 | 2 | 4;

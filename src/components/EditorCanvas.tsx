@@ -21,8 +21,10 @@ type EditorCanvasProps = {
   filters: FilterSettings;
   aspectRatio: AspectRatioId;
   showEditorChrome: boolean;
+  enablePanelInteraction: boolean;
   stageRef: React.RefObject<Konva.Stage | null>;
   onPanelChange: (panel: PanelRect) => void;
+  onPanelSelect: () => void;
   onStageSizeChange: (size: Size) => void;
 };
 
@@ -35,8 +37,10 @@ export function EditorCanvas({
   filters,
   aspectRatio,
   showEditorChrome,
+  enablePanelInteraction,
   stageRef,
   onPanelChange,
+  onPanelSelect,
   onStageSizeChange,
 }: EditorCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -161,7 +165,7 @@ export function EditorCanvas({
             </Layer>
 
             <Layer>
-              {showEditorChrome ? (
+              {enablePanelInteraction ? (
                 <>
                   <Rect
                     ref={borderRef}
@@ -170,11 +174,12 @@ export function EditorCanvas({
                     width={constrainedPanel.width}
                     height={constrainedPanel.height}
                     cornerRadius={constrainedPanel.cornerRadius}
-                    draggable
-                    fill="rgba(255,255,255,0.01)"
-                    stroke="rgba(255,255,255,0.86)"
-                    strokeWidth={1.25}
-                    dash={[8, 6]}
+                    draggable={showEditorChrome}
+                    fill={showEditorChrome ? 'rgba(255,255,255,0.01)' : 'rgba(255,255,255,0)'}
+                    stroke={showEditorChrome ? 'rgba(255,255,255,0.86)' : undefined}
+                    strokeWidth={showEditorChrome ? 1.25 : 0}
+                    dash={showEditorChrome ? [8, 6] : undefined}
+                    onPointerDown={onPanelSelect}
                     dragBoundFunc={(position) => ({
                       x: clamp(position.x, 0, Math.max(0, stageSize.width - constrainedPanel.width)),
                       y: clamp(position.y, 0, Math.max(0, stageSize.height - constrainedPanel.height)),
@@ -216,21 +221,23 @@ export function EditorCanvas({
                       onPanelChange(nextPanel);
                     }}
                   />
-                  <Transformer
-                    ref={transformerRef}
-                    rotateEnabled={false}
-                    keepRatio={aspectRatio !== 'free'}
-                    borderStroke="rgba(255,255,255,0.72)"
-                    anchorFill="#fb923c"
-                    anchorStroke="#fff7ed"
-                    anchorSize={9}
-                    boundBoxFunc={(oldBox, newBox) => {
-                      if (newBox.width < MIN_PANEL_SIZE || newBox.height < MIN_PANEL_SIZE) {
-                        return oldBox;
-                      }
-                      return newBox;
-                    }}
-                  />
+                  {showEditorChrome ? (
+                    <Transformer
+                      ref={transformerRef}
+                      rotateEnabled={false}
+                      keepRatio={aspectRatio !== 'free'}
+                      borderStroke="rgba(255,255,255,0.72)"
+                      anchorFill="#fb923c"
+                      anchorStroke="#fff7ed"
+                      anchorSize={9}
+                      boundBoxFunc={(oldBox, newBox) => {
+                        if (newBox.width < MIN_PANEL_SIZE || newBox.height < MIN_PANEL_SIZE) {
+                          return oldBox;
+                        }
+                        return newBox;
+                      }}
+                    />
+                  ) : null}
                 </>
               ) : null}
             </Layer>

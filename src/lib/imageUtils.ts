@@ -1,4 +1,4 @@
-import type { AspectRatioId, LoadedImage, PanelRect, Size } from '../types';
+import type { AspectRatioId, LoadedImage, PanelPlacementId, PanelRect, Size } from '../types';
 import { getAspectRatioValue } from './presets';
 
 export const MIN_PANEL_SIZE = 72;
@@ -111,6 +111,79 @@ export function clampPanelWithAspectRatio(
 
 export function getPreferredResizeDimension(previous: PanelRect, next: PanelRect): 'width' | 'height' {
   return Math.abs(next.height - previous.height) > Math.abs(next.width - previous.width) ? 'height' : 'width';
+}
+
+export function getPlacedPanel(
+  placement: PanelPlacementId,
+  currentPanel: PanelRect,
+  bounds: Size,
+  aspectRatio: AspectRatioId,
+): PanelRect {
+  const margin = Math.max(16, Math.round(Math.min(bounds.width, bounds.height) * 0.06));
+  const baseWidth = Math.max(MIN_PANEL_SIZE, Math.round(bounds.width * 0.52));
+  const baseHeight = Math.max(MIN_PANEL_SIZE, Math.round(bounds.height * 0.62));
+
+  let nextPanel: PanelRect;
+  let preferredDimension: 'width' | 'height' = 'width';
+
+  switch (placement) {
+    case 'left':
+      nextPanel = {
+        ...currentPanel,
+        x: margin,
+        y: Math.round((bounds.height - currentPanel.height) / 2),
+      };
+      break;
+    case 'right':
+      nextPanel = {
+        ...currentPanel,
+        x: bounds.width - currentPanel.width - margin,
+        y: Math.round((bounds.height - currentPanel.height) / 2),
+      };
+      break;
+    case 'full-height':
+      preferredDimension = 'height';
+      nextPanel = {
+        ...currentPanel,
+        height: bounds.height - margin * 2,
+        width: currentPanel.width,
+        x: Math.round((bounds.width - currentPanel.width) / 2),
+        y: margin,
+      };
+      break;
+    case 'portrait-poster':
+      nextPanel = {
+        ...currentPanel,
+        width: Math.round(bounds.width * 0.48),
+        height: Math.round(bounds.height * 0.68),
+        x: Math.round(bounds.width * 0.5 - baseWidth * 0.24),
+        y: Math.round(bounds.height * 0.16),
+      };
+      break;
+    case 'square': {
+      const size = Math.max(MIN_PANEL_SIZE, Math.round(Math.min(bounds.width, bounds.height) * 0.56));
+      nextPanel = {
+        ...currentPanel,
+        width: size,
+        height: size,
+        x: Math.round((bounds.width - size) / 2),
+        y: Math.round((bounds.height - size) / 2),
+      };
+      break;
+    }
+    case 'center':
+    default:
+      nextPanel = {
+        ...currentPanel,
+        width: baseWidth,
+        height: baseHeight,
+        x: Math.round((bounds.width - baseWidth) / 2),
+        y: Math.round((bounds.height - baseHeight) / 2),
+      };
+      break;
+  }
+
+  return clampPanelWithAspectRatio(nextPanel, bounds, placement === 'square' ? '1:1' : aspectRatio, preferredDimension);
 }
 
 export function scalePanel(panel: PanelRect, from: Size, to: Size): PanelRect {

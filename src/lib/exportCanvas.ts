@@ -1,13 +1,18 @@
 import type Konva from 'konva';
+import type { ExportScale } from '../types';
 
-export async function exportStageAsPng(stage: Konva.Stage | null, filename = 'alternate-reality.png') {
+export async function exportStageAsPng(
+  stage: Konva.Stage | null,
+  filename = 'alternate-reality.png',
+  pixelRatio: ExportScale = 2,
+) {
   if (!stage) {
     return;
   }
 
   const dataUrl = stage.toDataURL({
     mimeType: 'image/png',
-    pixelRatio: 2,
+    pixelRatio,
   });
 
   const blob = await fetch(dataUrl).then((response) => response.blob());

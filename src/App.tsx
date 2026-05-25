@@ -1,5 +1,5 @@
 import type Konva from 'konva';
-import { useCallback, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { EditorCanvas } from './components/EditorCanvas';
 import { FilterControls } from './components/FilterControls';
 import { Toolbar } from './components/Toolbar';
@@ -7,11 +7,21 @@ import { exportStageAsPng } from './lib/exportCanvas';
 import {
   clampPanelWithAspectRatio,
   getDefaultPanel,
+  getPlacedPanel,
   getPreferredResizeDimension,
   loadImageFromFile,
 } from './lib/imageUtils';
 import { INITIAL_PRESET } from './lib/presets';
-import type { AspectRatioId, FilterSettings, LoadedImage, PanelRect, Size, StylePreset } from './types';
+import type {
+  AspectRatioId,
+  ExportScale,
+  FilterSettings,
+  LoadedImage,
+  PanelPlacementId,
+  PanelRect,
+  Size,
+  StylePreset,
+} from './types';
 
 const INITIAL_STAGE_SIZE: Size = { width: 0, height: 0 };
 const INITIAL_PANEL: PanelRect = { x: 0, y: 0, width: 240, height: 340, cornerRadius: 22 };
@@ -26,6 +36,8 @@ function App() {
   const [filters, setFilters] = useState<FilterSettings>(INITIAL_FILTERS);
   const [activePresetId, setActivePresetId] = useState(INITIAL_PRESET.id);
   const [aspectRatio, setAspectRatio] = useState<AspectRatioId>('free');
+  const [exportScale, setExportScale] = useState<ExportScale>(2);
+  const [isPanelSelected, setIsPanelSelected] = useState(true);
   const [showEditorChrome, setShowEditorChrome] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -47,12 +59,63 @@ function App() {
     [aspectRatio, stageSize],
   );
 
+  const movePanelBy = useCallback(
+    (deltaX: number, deltaY: number) => {
+      if (stageSize.width === 0 || stageSize.height === 0) {
+        return;
+      }
+
+      setPanel((currentPanel) =>
+        clampPanelWithAspectRatio(
+          { ...currentPanel, x: currentPanel.x + deltaX, y: currentPanel.y + deltaY },
+          stageSize,
+          aspectRatio,
+        ),
+      );
+    },
+    [aspectRatio, stageSize],
+  );
+
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (!image || !isPanelSelected || isTypingTarget(event.target)) {
+        return;
+      }
+
+      const delta = event.shiftKey ? 10 : 1;
+      const moves: Record<string, { x: number; y: number }> = {
+        ArrowUp: { x: 0, y: -delta },
+        ArrowDown: { x: 0, y: delta },
+        ArrowLeft: { x: -delta, y: 0 },
+        ArrowRight: { x: delta, y: 0 },
+      };
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setIsPanelSelected(false);
+        return;
+      }
+
+      const move = moves[event.key];
+      if (!move) {
+        return;
+      }
+
+      event.preventDefault();
+      movePanelBy(move.x, move.y);
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [image, isPanelSelected, movePanelBy]);
+
   const handleUpload = useCallback(async (file: File) => {
     try {
       setError(null);
       const loadedImage = await loadImageFromFile(file);
       setImage(loadedImage);
       setImageRevision((revision) => revision + 1);
+      setIsPanelSelected(true);
     } catch (uploadError) {
       setError(uploadError instanceof Error ? uploadError.message : 'Could not load that image.');
     }
@@ -69,11 +132,11 @@ function App() {
 
     try {
       await nextFrame();
-      await exportStageAsPng(stageRef.current, 'alternate-reality.png');
+      await exportStageAsPng(stageRef.current, 'alternate-reality.png', exportScale);
     } finally {
       setShowEditorChrome(true);
     }
-  }, []);
+  }, [exportScale]);
 
   const handlePresetSelect = useCallback((preset: StylePreset) => {
     setFilters(cloneFilters(preset.filters));
@@ -89,6 +152,15 @@ function App() {
       }
     },
     [stageSize],
+  );
+
+  const handlePlacementSelect = useCallback(
+    (placement: PanelPlacementId) => {
+      if (stageSize.width > 0 && stageSize.height > 0) {
+        setPanel((currentPanel) => getPlacedPanel(placement, currentPanel, stageSize, aspectRatio));
+      }
+    },
+    [aspectRatio, stageSize],
   );
 
   return (
@@ -112,9 +184,11 @@ function App() {
           panel={panel}
           filters={filters}
           aspectRatio={aspectRatio}
-          showEditorChrome={showEditorChrome}
+          showEditorChrome={showEditorChrome && isPanelSelected}
+          enablePanelInteraction={showEditorChrome}
           stageRef={stageRef}
           onPanelChange={updatePanel}
+          onPanelSelect={() => setIsPanelSelected(true)}
           onStageSizeChange={setStageSize}
         />
         <FilterControls
@@ -122,12 +196,15 @@ function App() {
           filters={filters}
           activePresetId={activePresetId}
           aspectRatio={aspectRatio}
+          exportScale={exportScale}
           stageSize={stageSize}
           disabled={!image}
           onPanelChange={updatePanel}
           onFiltersChange={setFilters}
           onPresetSelect={handlePresetSelect}
           onAspectRatioChange={handleAspectRatioChange}
+          onPlacementSelect={handlePlacementSelect}
+          onExportScaleChange={setExportScale}
         />
       </div>
     </main>
@@ -147,4 +224,12 @@ function nextFrame() {
   return new Promise<void>((resolve) => {
     requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
   });
+}
+
+function isTypingTarget(target: EventTarget | null) {
+  if (!(target instanceof HTMLElement)) {
+    return false;
+  }
+
+  return target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable;
 }

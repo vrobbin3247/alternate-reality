@@ -1,18 +1,36 @@
 import { MIN_PANEL_SIZE } from '../lib/imageUtils';
-import { ASPECT_RATIO_OPTIONS, getAspectRatioValue, STYLE_PRESETS } from '../lib/presets';
-import type { AspectRatioId, FilterSettings, PanelRect, Size, StylePreset } from '../types';
+import {
+  ASPECT_RATIO_OPTIONS,
+  EXPORT_SCALE_OPTIONS,
+  getAspectRatioValue,
+  PANEL_PLACEMENT_OPTIONS,
+  STYLE_PRESETS,
+} from '../lib/presets';
+import type {
+  AspectRatioId,
+  ExportScale,
+  FilterSettings,
+  GradientStop,
+  PanelPlacementId,
+  PanelRect,
+  Size,
+  StylePreset,
+} from '../types';
 
 type FilterControlsProps = {
   panel: PanelRect;
   filters: FilterSettings;
   activePresetId: string;
   aspectRatio: AspectRatioId;
+  exportScale: ExportScale;
   stageSize: Size;
   disabled: boolean;
   onPanelChange: (panel: PanelRect) => void;
   onFiltersChange: (filters: FilterSettings) => void;
   onPresetSelect: (preset: StylePreset) => void;
   onAspectRatioChange: (aspectRatio: AspectRatioId) => void;
+  onPlacementSelect: (placement: PanelPlacementId) => void;
+  onExportScaleChange: (scale: ExportScale) => void;
 };
 
 export function FilterControls({
@@ -20,12 +38,15 @@ export function FilterControls({
   filters,
   activePresetId,
   aspectRatio,
+  exportScale,
   stageSize,
   disabled,
   onPanelChange,
   onFiltersChange,
   onPresetSelect,
   onAspectRatioChange,
+  onPlacementSelect,
+  onExportScaleChange,
 }: FilterControlsProps) {
   const maxCornerRadius = Math.floor(Math.min(panel.width, panel.height) / 2);
   const ratio = getAspectRatioValue(aspectRatio);
@@ -45,7 +66,8 @@ export function FilterControls({
             disabled={disabled}
             onClick={() => onPresetSelect(preset)}
           >
-            {preset.name}
+            <span>{preset.name}</span>
+            <ColorStrip stops={preset.filters.gradientStops} />
           </button>
         ))}
       </div>
@@ -65,6 +87,21 @@ export function FilterControls({
                 className={aspectRatio === option.id ? 'ratio-button ratio-button-active' : 'ratio-button'}
                 disabled={disabled}
                 onClick={() => onAspectRatioChange(option.id)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
+        <div>
+          <span className="mb-2 block text-xs font-medium text-neutral-300">Placement</span>
+          <div className="grid grid-cols-2 gap-2">
+            {PANEL_PLACEMENT_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                className="placement-button"
+                disabled={disabled}
+                onClick={() => onPlacementSelect(option.id)}
               >
                 {option.label}
               </button>
@@ -124,6 +161,21 @@ export function FilterControls({
       </div>
 
       <div className="space-y-4">
+        <div>
+          <span className="mb-2 block text-xs font-medium text-neutral-300">Export Scale</span>
+          <div className="grid grid-cols-3 gap-1 rounded-md border border-white/10 bg-neutral-900 p-1">
+            {EXPORT_SCALE_OPTIONS.map((option) => (
+              <button
+                key={option.value}
+                className={exportScale === option.value ? 'ratio-button ratio-button-active' : 'ratio-button'}
+                disabled={disabled}
+                onClick={() => onExportScaleChange(option.value)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <Control
           label="Posterization"
           value={filters.posterizeLevels}
@@ -181,6 +233,14 @@ export function FilterControls({
       </div>
     </aside>
   );
+}
+
+function ColorStrip({ stops }: { stops: GradientStop[] }) {
+  const gradient = `linear-gradient(90deg, ${stops
+    .map((stop) => `rgb(${stop.color.join(' ')}) ${Math.round(stop.at * 100)}%`)
+    .join(', ')})`;
+
+  return <span aria-hidden="true" className="preset-strip" style={{ background: gradient }} />;
 }
 
 type ControlProps = {

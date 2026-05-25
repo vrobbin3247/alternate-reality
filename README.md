@@ -9,9 +9,11 @@ A small web-based image stylizer for creating a rounded rectangular poster-panel
 - Move and resize one rounded rectangular art panel.
 - Stylize only the image crop inside that panel.
 - Apply five built-in style presets.
+- See preset palette swatches before applying a style.
 - Lock the panel to common aspect ratios: Free, 4:5, 3:4, 9:16, and 1:1.
+- Move and size the panel with quick placement buttons.
 - Adjust posterization, grain, contrast, saturation, blur, opacity, panel size, and corner radius.
-- Export the composed result as a PNG without editor handles or selection outlines.
+- Export the composed result at Original, 2x, or 4x scale without editor handles or selection outlines.
 
 ## Tech Stack
 
@@ -47,7 +49,9 @@ npm run preview
 3. Use the transform handles or the panel controls to resize it.
 4. Pick a style preset or tune the filter controls manually.
 5. Choose an aspect ratio when you want locked resizing.
-6. Click `Export PNG` to download the current canvas composition.
+6. Use placement buttons for fast panel layouts.
+7. Pick an export scale.
+8. Click `Export PNG` to download the current canvas composition.
 
 ## MVP Limits
 
