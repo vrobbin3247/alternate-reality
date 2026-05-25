@@ -18,6 +18,13 @@ export type PanelRect = {
   cornerRadius: number;
 };
 
+export type RGB = [number, number, number];
+
+export type GradientStop = {
+  at: number;
+  color: RGB;
+};
+
 export type FilterSettings = {
   posterizeLevels: number;
   grain: number;
@@ -25,4 +32,13 @@ export type FilterSettings = {
   saturation: number;
   opacity: number;
   blur: number;
+  gradientStops: GradientStop[];
 };
+
+export type StylePreset = {
+  id: string;
+  name: string;
+  filters: FilterSettings;
+};
+
+export type AspectRatioId = 'free' | '4:5' | '3:4' | '9:16' | '1:1';

@@ -4,19 +4,18 @@ import { EditorCanvas } from './components/EditorCanvas';
 import { FilterControls } from './components/FilterControls';
 import { Toolbar } from './components/Toolbar';
 import { exportStageAsPng } from './lib/exportCanvas';
-import { clampPanelToBounds, getDefaultPanel, loadImageFromFile } from './lib/imageUtils';
-import type { FilterSettings, LoadedImage, PanelRect, Size } from './types';
+import {
+  clampPanelWithAspectRatio,
+  getDefaultPanel,
+  getPreferredResizeDimension,
+  loadImageFromFile,
+} from './lib/imageUtils';
+import { INITIAL_PRESET } from './lib/presets';
+import type { AspectRatioId, FilterSettings, LoadedImage, PanelRect, Size, StylePreset } from './types';
 
 const INITIAL_STAGE_SIZE: Size = { width: 0, height: 0 };
 const INITIAL_PANEL: PanelRect = { x: 0, y: 0, width: 240, height: 340, cornerRadius: 22 };
-const INITIAL_FILTERS: FilterSettings = {
-  posterizeLevels: 5,
-  grain: 32,
-  contrast: 1.35,
-  saturation: 1.1,
-  opacity: 0.9,
-  blur: 0.7,
-};
+const INITIAL_FILTERS: FilterSettings = cloneFilters(INITIAL_PRESET.filters);
 
 function App() {
   const stageRef = useRef<Konva.Stage | null>(null);
@@ -25,13 +24,27 @@ function App() {
   const [stageSize, setStageSize] = useState<Size>(INITIAL_STAGE_SIZE);
   const [panel, setPanel] = useState<PanelRect>(INITIAL_PANEL);
   const [filters, setFilters] = useState<FilterSettings>(INITIAL_FILTERS);
+  const [activePresetId, setActivePresetId] = useState(INITIAL_PRESET.id);
+  const [aspectRatio, setAspectRatio] = useState<AspectRatioId>('free');
+  const [showEditorChrome, setShowEditorChrome] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
   const updatePanel = useCallback(
     (nextPanel: PanelRect) => {
-      setPanel(stageSize.width > 0 && stageSize.height > 0 ? clampPanelToBounds(nextPanel, stageSize) : nextPanel);
+      setPanel((previousPanel) => {
+        if (stageSize.width === 0 || stageSize.height === 0) {
+          return nextPanel;
+        }
+
+        return clampPanelWithAspectRatio(
+          nextPanel,
+          stageSize,
+          aspectRatio,
+          getPreferredResizeDimension(previousPanel, nextPanel),
+        );
+      });
     },
-    [stageSize],
+    [aspectRatio, stageSize],
   );
 
   const handleUpload = useCallback(async (file: File) => {
@@ -47,13 +60,36 @@ function App() {
 
   const handleResetPanel = useCallback(() => {
     if (stageSize.width > 0 && stageSize.height > 0) {
-      setPanel(getDefaultPanel(stageSize));
+      setPanel(clampPanelWithAspectRatio(getDefaultPanel(stageSize), stageSize, aspectRatio));
     }
-  }, [stageSize]);
+  }, [aspectRatio, stageSize]);
 
-  const handleExport = useCallback(() => {
-    void exportStageAsPng(stageRef.current, 'alternate-reality.png');
+  const handleExport = useCallback(async () => {
+    setShowEditorChrome(false);
+
+    try {
+      await nextFrame();
+      await exportStageAsPng(stageRef.current, 'alternate-reality.png');
+    } finally {
+      setShowEditorChrome(true);
+    }
   }, []);
+
+  const handlePresetSelect = useCallback((preset: StylePreset) => {
+    setFilters(cloneFilters(preset.filters));
+    setActivePresetId(preset.id);
+  }, []);
+
+  const handleAspectRatioChange = useCallback(
+    (nextAspectRatio: AspectRatioId) => {
+      setAspectRatio(nextAspectRatio);
+
+      if (stageSize.width > 0 && stageSize.height > 0) {
+        setPanel((currentPanel) => clampPanelWithAspectRatio(currentPanel, stageSize, nextAspectRatio));
+      }
+    },
+    [stageSize],
+  );
 
   return (
     <main className="flex min-h-screen flex-col bg-neutral-950 text-neutral-50">
@@ -75,6 +111,8 @@ function App() {
           imageRevision={imageRevision}
           panel={panel}
           filters={filters}
+          aspectRatio={aspectRatio}
+          showEditorChrome={showEditorChrome}
           stageRef={stageRef}
           onPanelChange={updatePanel}
           onStageSizeChange={setStageSize}
@@ -82,10 +120,14 @@ function App() {
         <FilterControls
           panel={panel}
           filters={filters}
+          activePresetId={activePresetId}
+          aspectRatio={aspectRatio}
           stageSize={stageSize}
           disabled={!image}
           onPanelChange={updatePanel}
           onFiltersChange={setFilters}
+          onPresetSelect={handlePresetSelect}
+          onAspectRatioChange={handleAspectRatioChange}
         />
       </div>
     </main>
@@ -93,3 +135,16 @@ function App() {
 }
 
 export default App;
+
+function cloneFilters(filters: FilterSettings): FilterSettings {
+  return {
+    ...filters,
+    gradientStops: filters.gradientStops.map((stop) => ({ ...stop, color: [...stop.color] })),
+  };
+}
+
+function nextFrame() {
+  return new Promise<void>((resolve) => {
+    requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+  });
+}

@@ -4,19 +4,23 @@ import { Group, Image as KonvaImage, Layer, Rect, Stage, Transformer } from 'rea
 import { createFilteredCropCanvas } from '../lib/filters';
 import {
   clamp,
+  clampPanelWithAspectRatio,
   clampPanelToBounds,
   fitImageToBounds,
   getDefaultPanel,
+  getPreferredResizeDimension,
   MIN_PANEL_SIZE,
   scalePanel,
 } from '../lib/imageUtils';
-import type { FilterSettings, LoadedImage, PanelRect, Size } from '../types';
+import type { AspectRatioId, FilterSettings, LoadedImage, PanelRect, Size } from '../types';
 
 type EditorCanvasProps = {
   image: LoadedImage | null;
   imageRevision: number;
   panel: PanelRect;
   filters: FilterSettings;
+  aspectRatio: AspectRatioId;
+  showEditorChrome: boolean;
   stageRef: React.RefObject<Konva.Stage | null>;
   onPanelChange: (panel: PanelRect) => void;
   onStageSizeChange: (size: Size) => void;
@@ -29,6 +33,8 @@ export function EditorCanvas({
   imageRevision,
   panel,
   filters,
+  aspectRatio,
+  showEditorChrome,
   stageRef,
   onPanelChange,
   onStageSizeChange,
@@ -155,71 +161,78 @@ export function EditorCanvas({
             </Layer>
 
             <Layer>
-              <Rect
-                ref={borderRef}
-                x={constrainedPanel.x}
-                y={constrainedPanel.y}
-                width={constrainedPanel.width}
-                height={constrainedPanel.height}
-                cornerRadius={constrainedPanel.cornerRadius}
-                draggable
-                fill="rgba(255,255,255,0.01)"
-                stroke="rgba(255,255,255,0.86)"
-                strokeWidth={1.25}
-                dash={[8, 6]}
-                dragBoundFunc={(position) => ({
-                  x: clamp(position.x, 0, Math.max(0, stageSize.width - constrainedPanel.width)),
-                  y: clamp(position.y, 0, Math.max(0, stageSize.height - constrainedPanel.height)),
-                })}
-                onDragEnd={(event) => {
-                  onPanelChange(
-                    clampPanelToBounds(
-                      {
+              {showEditorChrome ? (
+                <>
+                  <Rect
+                    ref={borderRef}
+                    x={constrainedPanel.x}
+                    y={constrainedPanel.y}
+                    width={constrainedPanel.width}
+                    height={constrainedPanel.height}
+                    cornerRadius={constrainedPanel.cornerRadius}
+                    draggable
+                    fill="rgba(255,255,255,0.01)"
+                    stroke="rgba(255,255,255,0.86)"
+                    strokeWidth={1.25}
+                    dash={[8, 6]}
+                    dragBoundFunc={(position) => ({
+                      x: clamp(position.x, 0, Math.max(0, stageSize.width - constrainedPanel.width)),
+                      y: clamp(position.y, 0, Math.max(0, stageSize.height - constrainedPanel.height)),
+                    })}
+                    onDragEnd={(event) => {
+                      onPanelChange(
+                        clampPanelToBounds(
+                          {
+                            ...constrainedPanel,
+                            x: event.target.x(),
+                            y: event.target.y(),
+                          },
+                          stageSize,
+                        ),
+                      );
+                    }}
+                    onTransformEnd={() => {
+                      const node = borderRef.current;
+                      if (!node) {
+                        return;
+                      }
+
+                      const rawPanel = {
                         ...constrainedPanel,
-                        x: event.target.x(),
-                        y: event.target.y(),
-                      },
-                      stageSize,
-                    ),
-                  );
-                }}
-                onTransformEnd={() => {
-                  const node = borderRef.current;
-                  if (!node) {
-                    return;
-                  }
+                        x: node.x(),
+                        y: node.y(),
+                        width: node.width() * node.scaleX(),
+                        height: node.height() * node.scaleY(),
+                      };
+                      const nextPanel = clampPanelWithAspectRatio(
+                        rawPanel,
+                        stageSize,
+                        aspectRatio,
+                        getPreferredResizeDimension(constrainedPanel, rawPanel),
+                      );
 
-                  const nextPanel = clampPanelToBounds(
-                    {
-                      ...constrainedPanel,
-                      x: node.x(),
-                      y: node.y(),
-                      width: node.width() * node.scaleX(),
-                      height: node.height() * node.scaleY(),
-                    },
-                    stageSize,
-                  );
-
-                  node.scaleX(1);
-                  node.scaleY(1);
-                  onPanelChange(nextPanel);
-                }}
-              />
-              <Transformer
-                ref={transformerRef}
-                rotateEnabled={false}
-                keepRatio={false}
-                borderStroke="rgba(255,255,255,0.72)"
-                anchorFill="#fb923c"
-                anchorStroke="#fff7ed"
-                anchorSize={9}
-                boundBoxFunc={(oldBox, newBox) => {
-                  if (newBox.width < MIN_PANEL_SIZE || newBox.height < MIN_PANEL_SIZE) {
-                    return oldBox;
-                  }
-                  return newBox;
-                }}
-              />
+                      node.scaleX(1);
+                      node.scaleY(1);
+                      onPanelChange(nextPanel);
+                    }}
+                  />
+                  <Transformer
+                    ref={transformerRef}
+                    rotateEnabled={false}
+                    keepRatio={aspectRatio !== 'free'}
+                    borderStroke="rgba(255,255,255,0.72)"
+                    anchorFill="#fb923c"
+                    anchorStroke="#fff7ed"
+                    anchorSize={9}
+                    boundBoxFunc={(oldBox, newBox) => {
+                      if (newBox.width < MIN_PANEL_SIZE || newBox.height < MIN_PANEL_SIZE) {
+                        return oldBox;
+                      }
+                      return newBox;
+                    }}
+                  />
+                </>
+              ) : null}
             </Layer>
           </Stage>
         </div>

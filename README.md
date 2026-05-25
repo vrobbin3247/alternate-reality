@@ -8,8 +8,10 @@ A small web-based image stylizer for creating a rounded rectangular poster-panel
 - Preview it on a Konva canvas.
 - Move and resize one rounded rectangular art panel.
 - Stylize only the image crop inside that panel.
+- Apply five built-in style presets.
+- Lock the panel to common aspect ratios: Free, 4:5, 3:4, 9:16, and 1:1.
 - Adjust posterization, grain, contrast, saturation, blur, opacity, panel size, and corner radius.
-- Export the composed result as a PNG.
+- Export the composed result as a PNG without editor handles or selection outlines.
 
 ## Tech Stack
 
@@ -43,8 +45,9 @@ npm run preview
 1. Click `Upload` and choose an image.
 2. Drag the dashed rectangle to reposition the art panel.
 3. Use the transform handles or the panel controls to resize it.
-4. Tune the filter controls.
-5. Click `Export PNG` to download the current canvas composition.
+4. Pick a style preset or tune the filter controls manually.
+5. Choose an aspect ratio when you want locked resizing.
+6. Click `Export PNG` to download the current canvas composition.
 
 ## MVP Limits
 

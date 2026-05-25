@@ -1,4 +1,5 @@
-import type { LoadedImage, PanelRect, Size } from '../types';
+import type { AspectRatioId, LoadedImage, PanelRect, Size } from '../types';
+import { getAspectRatioValue } from './presets';
 
 export const MIN_PANEL_SIZE = 72;
 
@@ -70,6 +71,46 @@ export function clampPanelToBounds(panel: PanelRect, bounds: Size): PanelRect {
   );
 
   return { x, y, width, height, cornerRadius };
+}
+
+export function clampPanelWithAspectRatio(
+  panel: PanelRect,
+  bounds: Size,
+  aspectRatio: AspectRatioId,
+  preferredDimension: 'width' | 'height' = 'width',
+): PanelRect {
+  const ratio = getAspectRatioValue(aspectRatio);
+
+  if (!ratio) {
+    return clampPanelToBounds(panel, bounds);
+  }
+
+  const maxWidth = Math.max(MIN_PANEL_SIZE, bounds.width - Math.max(0, panel.x));
+  const maxHeight = Math.max(MIN_PANEL_SIZE, bounds.height - Math.max(0, panel.y));
+  let width = Math.round(panel.width);
+  let height = Math.round(panel.height);
+
+  if (preferredDimension === 'height') {
+    width = Math.round(height * ratio);
+  } else {
+    height = Math.round(width / ratio);
+  }
+
+  if (width > maxWidth) {
+    width = maxWidth;
+    height = Math.round(width / ratio);
+  }
+
+  if (height > maxHeight) {
+    height = maxHeight;
+    width = Math.round(height * ratio);
+  }
+
+  return clampPanelToBounds({ ...panel, width, height }, bounds);
+}
+
+export function getPreferredResizeDimension(previous: PanelRect, next: PanelRect): 'width' | 'height' {
+  return Math.abs(next.height - previous.height) > Math.abs(next.width - previous.width) ? 'height' : 'width';
 }
 
 export function scalePanel(panel: PanelRect, from: Size, to: Size): PanelRect {

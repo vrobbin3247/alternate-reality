@@ -1,6 +1,4 @@
-import type { FilterSettings, LoadedImage, PanelRect, Size } from '../types';
-
-type RGB = [number, number, number];
+import type { FilterSettings, LoadedImage, PanelRect, RGB, Size } from '../types';
 
 type CropRequest = {
   image: LoadedImage;
@@ -8,14 +6,6 @@ type CropRequest = {
   stageSize: Size;
   filters: FilterSettings;
 };
-
-const GRADIENT_STOPS: Array<{ at: number; color: RGB }> = [
-  { at: 0, color: [22, 16, 32] },
-  { at: 0.32, color: [116, 31, 76] },
-  { at: 0.62, color: [217, 48, 57] },
-  { at: 0.84, color: [248, 111, 31] },
-  { at: 1, color: [255, 223, 88] },
-];
 
 export function createFilteredCropCanvas({
   image,
@@ -80,7 +70,7 @@ function applyPosterFilter(imageData: ImageData, filters: FilterSettings) {
 
     const luma = (red * 0.2126 + green * 0.7152 + blue * 0.0722) / 255;
     const stepped = Math.round(luma * (levels - 1)) / (levels - 1);
-    const mapped = gradientMap(stepped);
+    const mapped = gradientMap(stepped, filters.gradientStops);
     const noise = stableNoise(index, imageData.width) * grainStrength;
 
     data[index] = clampByte(mapped[0] + noise);
@@ -107,11 +97,12 @@ function applySaturation(red: number, green: number, blue: number, saturation: n
   ];
 }
 
-function gradientMap(value: number): RGB {
+function gradientMap(value: number, gradientStops: FilterSettings['gradientStops']): RGB {
   const t = Math.min(Math.max(value, 0), 1);
-  const nextStopIndex = GRADIENT_STOPS.findIndex((stop) => stop.at >= t);
-  const nextStop = GRADIENT_STOPS[nextStopIndex] ?? GRADIENT_STOPS[GRADIENT_STOPS.length - 1];
-  const previousStop = GRADIENT_STOPS[Math.max(0, nextStopIndex - 1)] ?? GRADIENT_STOPS[0];
+  const stops = gradientStops.length > 0 ? gradientStops : [{ at: 0, color: [0, 0, 0] as RGB }, { at: 1, color: [255, 255, 255] as RGB }];
+  const nextStopIndex = stops.findIndex((stop) => stop.at >= t);
+  const nextStop = stops[nextStopIndex] ?? stops[stops.length - 1];
+  const previousStop = stops[Math.max(0, nextStopIndex - 1)] ?? stops[0];
   const span = Math.max(0.0001, nextStop.at - previousStop.at);
   const localT = (t - previousStop.at) / span;
 

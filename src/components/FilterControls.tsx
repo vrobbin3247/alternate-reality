@@ -1,33 +1,76 @@
 import { MIN_PANEL_SIZE } from '../lib/imageUtils';
-import type { FilterSettings, PanelRect, Size } from '../types';
+import { ASPECT_RATIO_OPTIONS, getAspectRatioValue, STYLE_PRESETS } from '../lib/presets';
+import type { AspectRatioId, FilterSettings, PanelRect, Size, StylePreset } from '../types';
 
 type FilterControlsProps = {
   panel: PanelRect;
   filters: FilterSettings;
+  activePresetId: string;
+  aspectRatio: AspectRatioId;
   stageSize: Size;
   disabled: boolean;
   onPanelChange: (panel: PanelRect) => void;
   onFiltersChange: (filters: FilterSettings) => void;
+  onPresetSelect: (preset: StylePreset) => void;
+  onAspectRatioChange: (aspectRatio: AspectRatioId) => void;
 };
 
 export function FilterControls({
   panel,
   filters,
+  activePresetId,
+  aspectRatio,
   stageSize,
   disabled,
   onPanelChange,
   onFiltersChange,
+  onPresetSelect,
+  onAspectRatioChange,
 }: FilterControlsProps) {
   const maxCornerRadius = Math.floor(Math.min(panel.width, panel.height) / 2);
+  const ratio = getAspectRatioValue(aspectRatio);
 
   return (
     <aside className="border-t border-white/10 bg-neutral-950 p-4 md:w-80 md:shrink-0 md:border-l md:border-t-0">
+      <div className="mb-5">
+        <h2 className="text-sm font-semibold text-white">Styles</h2>
+        <p className="mt-1 text-xs text-neutral-500">Preset color recipes</p>
+      </div>
+
+      <div className="mb-8 grid grid-cols-2 gap-2">
+        {STYLE_PRESETS.map((preset) => (
+          <button
+            key={preset.id}
+            className={activePresetId === preset.id ? 'preset-button preset-button-active' : 'preset-button'}
+            disabled={disabled}
+            onClick={() => onPresetSelect(preset)}
+          >
+            {preset.name}
+          </button>
+        ))}
+      </div>
+
       <div className="mb-5">
         <h2 className="text-sm font-semibold text-white">Panel</h2>
         <p className="mt-1 text-xs text-neutral-500">Position and mask geometry</p>
       </div>
 
       <div className="space-y-4">
+        <div>
+          <span className="mb-2 block text-xs font-medium text-neutral-300">Aspect Ratio</span>
+          <div className="grid grid-cols-5 gap-1 rounded-md border border-white/10 bg-neutral-900 p-1">
+            {ASPECT_RATIO_OPTIONS.map((option) => (
+              <button
+                key={option.id}
+                className={aspectRatio === option.id ? 'ratio-button ratio-button-active' : 'ratio-button'}
+                disabled={disabled}
+                onClick={() => onAspectRatioChange(option.id)}
+              >
+                {option.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <Control
           label="X"
           value={panel.x}
@@ -53,7 +96,7 @@ export function FilterControls({
           max={Math.max(MIN_PANEL_SIZE, stageSize.width - panel.x)}
           step={1}
           disabled={disabled}
-          onChange={(width) => onPanelChange({ ...panel, width })}
+          onChange={(width) => onPanelChange({ ...panel, width, height: ratio ? Math.round(width / ratio) : panel.height })}
         />
         <Control
           label="Height"
@@ -62,7 +105,7 @@ export function FilterControls({
           max={Math.max(MIN_PANEL_SIZE, stageSize.height - panel.y)}
           step={1}
           disabled={disabled}
-          onChange={(height) => onPanelChange({ ...panel, height })}
+          onChange={(height) => onPanelChange({ ...panel, width: ratio ? Math.round(height * ratio) : panel.width, height })}
         />
         <Control
           label="Corner Radius"
