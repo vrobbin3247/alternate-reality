@@ -25,7 +25,7 @@ export function StylePanel({
 }: StylePanelProps) {
   return (
     <aside className="app-sidebar app-sidebar-left">
-      <SidebarSection title="Styles" index="1">
+      <SidebarSection title="Styles">
         <div className="space-y-3">
           {STYLE_PRESETS.map((preset) => {
             const isActive = activePresetId === preset.id;
@@ -51,7 +51,7 @@ export function StylePanel({
         </div>
       </SidebarSection>
 
-      <SidebarSection title="Quick Look" index="2">
+      <SidebarSection title="Quick Look">
         <div className="space-y-5">
           <div>
             <p className="control-label mb-2">Texture Intensity</p>
@@ -85,17 +85,14 @@ export function StylePanel({
 
 function SidebarSection({
   title,
-  index,
   children,
 }: {
   title: string;
-  index: string;
   children: React.ReactNode;
 }) {
   return (
     <section className="sidebar-section">
       <div className="sidebar-section-title">
-        <span className="section-index">{index}</span>
         <h2>{title}</h2>
       </div>
       {children}

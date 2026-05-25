@@ -190,20 +190,7 @@ select:disabled {
 .sidebar-section-title {
   display: flex;
   align-items: center;
-  gap: 0.55rem;
   margin-bottom: 0.95rem;
-}
-
-.section-index {
-  display: grid;
-  width: 1.25rem;
-  height: 1.25rem;
-  place-items: center;
-  border: 1px solid rgb(249 115 22 / 0.85);
-  border-radius: 999px;
-  color: rgb(253 186 116);
-  font-size: 0.72rem;
-  font-weight: 700;
 }
 
 .sidebar-section-title h2,
