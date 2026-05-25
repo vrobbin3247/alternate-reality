@@ -1,0 +1,13 @@
+node_modules/
+dist/
+.vite/
+*.local
+.env
+.env.*
+.DS_Store
+
+# TypeScript build info
+*.tsbuildinfo
+
+# Agent-local context and notes
+.agents/
