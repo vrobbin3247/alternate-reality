@@ -86,7 +86,3 @@ Included presets:
 - One editable panel.
 - Export hides editor handles and re-renders the stylized crop for the selected export scale.
 - No backend, database, authentication, AI generation, or WebGL shader pipeline.
-
-## Agent Notes
-
-Agent context and implementation diary files live under `.agents/`. That folder is intentionally ignored by git.
