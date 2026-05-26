@@ -1,5 +1,5 @@
 import type Konva from 'konva';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Group, Image as KonvaImage, Layer, Rect, Stage, Transformer } from 'react-konva';
 import { createFilteredCropCanvas } from '../lib/filters';
 import {
@@ -19,6 +19,7 @@ type EditorCanvasProps = {
   imageRevision: number;
   panel: PanelRect;
   filters: FilterSettings;
+  renderScale: number;
   aspectRatio: AspectRatioId;
   showEditorChrome: boolean;
   enablePanelInteraction: boolean;
@@ -35,6 +36,7 @@ export function EditorCanvas({
   imageRevision,
   panel,
   filters,
+  renderScale,
   aspectRatio,
   showEditorChrome,
   enablePanelInteraction,
@@ -50,13 +52,20 @@ export function EditorCanvas({
   const previousStageSizeRef = useRef<Size>(EMPTY_SIZE);
   const [containerSize, setContainerSize] = useState<Size>({ width: 900, height: 680 });
   const [filteredCrop, setFilteredCrop] = useState<HTMLCanvasElement | null>(null);
+  const [videoFrameTick, setVideoFrameTick] = useState(0);
+  const debouncedPanel = useDebouncedValue(panel, renderScale > 1 ? 0 : 80);
+  const debouncedFilters = useDebouncedValue(filters, renderScale > 1 ? 0 : 120);
 
-  const stageSize = image
-    ? fitImageToBounds(
-        { width: image.width, height: image.height },
-        { width: containerSize.width, height: containerSize.height },
-      )
-    : EMPTY_SIZE;
+  const stageSize = useMemo(
+    () =>
+      image
+        ? fitImageToBounds(
+            { width: image.width, height: image.height },
+            { width: containerSize.width, height: containerSize.height },
+          )
+        : EMPTY_SIZE,
+    [containerSize.height, containerSize.width, image],
+  );
 
   useLayoutEffect(() => {
     const container = containerRef.current;
@@ -75,7 +84,10 @@ export function EditorCanvas({
   }, []);
 
   useEffect(() => {
-    onStageSizeChange(stageSize);
+    const previousReportedStageSize = previousStageSizeRef.current;
+    if (previousReportedStageSize.width !== stageSize.width || previousReportedStageSize.height !== stageSize.height) {
+      onStageSizeChange(stageSize);
+    }
 
     if (!image || stageSize.width === 0 || stageSize.height === 0) {
       setFilteredCrop(null);
@@ -108,8 +120,48 @@ export function EditorCanvas({
       return;
     }
 
-    setFilteredCrop(createFilteredCropCanvas({ image, panel, stageSize, filters }));
-  }, [filters, image, panel, stageSize]);
+    setFilteredCrop(
+      createFilteredCropCanvas({
+        image,
+        panel: renderScale > 1 ? panel : debouncedPanel,
+        stageSize,
+        preset: renderScale > 1 ? filters : debouncedFilters,
+        renderScale,
+        frameKey: image.kind === 'video' ? videoFrameTick : 0,
+      }),
+    );
+  }, [debouncedFilters, debouncedPanel, filters, image, panel, renderScale, stageSize, videoFrameTick]);
+
+  useEffect(() => {
+    if (!image || image.kind !== 'video' || !(image.element instanceof HTMLVideoElement)) {
+      setVideoFrameTick(0);
+      return;
+    }
+
+    const video = image.element;
+    let frameId = 0;
+    let lastRenderedAt = 0;
+    const syncStillFrame = () => setVideoFrameTick((value) => value + 1);
+
+    const tick = (time: number) => {
+      if (!video.paused && !video.ended && time - lastRenderedAt > 120) {
+        lastRenderedAt = time;
+        setVideoFrameTick((value) => value + 1);
+        stageRef.current?.batchDraw();
+      }
+
+      frameId = requestAnimationFrame(tick);
+    };
+
+    video.addEventListener('seeked', syncStillFrame);
+    video.addEventListener('loadeddata', syncStillFrame);
+    frameId = requestAnimationFrame(tick);
+    return () => {
+      cancelAnimationFrame(frameId);
+      video.removeEventListener('seeked', syncStillFrame);
+      video.removeEventListener('loadeddata', syncStillFrame);
+    };
+  }, [image, stageRef]);
 
   useEffect(() => {
     if (borderRef.current && transformerRef.current) {
@@ -126,7 +178,7 @@ export function EditorCanvas({
         <div className="grid h-full min-h-[420px] w-full place-items-center rounded-lg border border-dashed border-white/15 bg-neutral-950/60">
           <div className="max-w-xs text-center">
             <div className="mx-auto mb-4 h-16 w-16 rounded-full border border-white/10 bg-neutral-900" />
-            <p className="text-sm font-medium text-white">Upload an image to start</p>
+            <p className="text-sm font-medium text-white">Upload media to start</p>
             <p className="mt-2 text-xs leading-5 text-neutral-500">The editor will place one rounded stylized panel over it.</p>
           </div>
         </div>
@@ -277,4 +329,15 @@ function roundedRectPath(
   context.lineTo(x, y + safeRadius);
   context.quadraticCurveTo(x, y, x + safeRadius, y);
   context.closePath();
+}
+
+function useDebouncedValue<T>(value: T, delay: number) {
+  const [debouncedValue, setDebouncedValue] = useState(value);
+
+  useEffect(() => {
+    const timeout = window.setTimeout(() => setDebouncedValue(value), delay);
+    return () => window.clearTimeout(timeout);
+  }, [delay, value]);
+
+  return debouncedValue;
 }

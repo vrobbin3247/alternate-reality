@@ -1,4 +1,4 @@
-import type { AspectRatioId, LoadedImage, PanelPlacementId, PanelRect, Size } from '../types';
+import type { AspectRatioId, LoadedImage, LoadedMedia, PanelPlacementId, PanelRect, Size } from '../types';
 import { getAspectRatioValue } from './presets';
 
 export const MIN_PANEL_SIZE = 72;
@@ -13,6 +13,7 @@ export function loadImageFromFile(file: File): Promise<LoadedImage> {
 
       image.onload = () => {
         resolve({
+          kind: 'image',
           element: image,
           name: file.name,
           width: image.naturalWidth,
@@ -24,6 +25,44 @@ export function loadImageFromFile(file: File): Promise<LoadedImage> {
     };
 
     reader.readAsDataURL(file);
+  });
+}
+
+export function loadMediaFromFile(file: File): Promise<LoadedMedia> {
+  if (file.type.startsWith('video/')) {
+    return loadVideoFromFile(file);
+  }
+
+  return loadImageFromFile(file);
+}
+
+export function loadVideoFromFile(file: File): Promise<LoadedMedia> {
+  return new Promise((resolve, reject) => {
+    const video = document.createElement('video');
+    const objectUrl = URL.createObjectURL(file);
+
+    video.preload = 'metadata';
+    video.muted = true;
+    video.playsInline = true;
+    video.crossOrigin = 'anonymous';
+
+    video.onloadedmetadata = () => {
+      resolve({
+        kind: 'video',
+        element: video,
+        name: file.name,
+        width: video.videoWidth,
+        height: video.videoHeight,
+        objectUrl,
+      });
+    };
+
+    video.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      reject(new Error('Could not load the selected video.'));
+    };
+
+    video.src = objectUrl;
   });
 }
 

@@ -1,27 +1,27 @@
 import { CheckCircle2 } from 'lucide-react';
 import { STYLE_PRESETS } from '../lib/presets';
-import type { GradientStop, StylePreset } from '../types';
+import type { FilterSettings, StylePreset } from '../types';
 
 type StylePanelProps = {
   activePresetId: string;
-  grain: number;
+  filters: FilterSettings;
   disabled: boolean;
   onPresetSelect: (preset: StylePreset) => void;
-  onGrainChange: (grain: number) => void;
+  onFiltersChange: (filters: FilterSettings) => void;
 };
 
 const TEXTURE_OPTIONS = [
-  { label: 'Soft', value: 18 },
-  { label: 'Medium', value: 42 },
-  { label: 'Heavy', value: 68 },
+  { label: 'Soft', textureAmount: 0.16, grainAmount: 0.1 },
+  { label: 'Medium', textureAmount: 0.34, grainAmount: 0.26 },
+  { label: 'Heavy', textureAmount: 0.62, grainAmount: 0.48 },
 ];
 
 export function StylePanel({
   activePresetId,
-  grain,
+  filters,
   disabled,
   onPresetSelect,
-  onGrainChange,
+  onFiltersChange,
 }: StylePanelProps) {
   return (
     <aside className="app-sidebar app-sidebar-left">
@@ -41,8 +41,12 @@ export function StylePanel({
                   <span />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate text-sm font-semibold text-neutral-100">{preset.name}</span>
-                  <ColorStrip stops={preset.filters.gradientStops} />
+                  <span className="preset-title-row">
+                    <span className="truncate font-semibold text-neutral-100">{preset.name}</span>
+                    <span className="family-badge">{formatFamily(preset.family)}</span>
+                  </span>
+                  <span className="preset-description">{preset.description}</span>
+                  <ColorStrip palette={preset.palette} />
                 </span>
                 {isActive ? <CheckCircle2 className="shrink-0 text-orange-400" size={18} /> : null}
               </button>
@@ -56,16 +60,26 @@ export function StylePanel({
           <div>
             <p className="control-label mb-2">Texture Intensity</p>
             <div className="segmented-control">
-              {TEXTURE_OPTIONS.map((option) => (
-                <button
-                  key={option.label}
-                  className={Math.abs(grain - option.value) <= 12 ? 'segment-button segment-button-active' : 'segment-button'}
-                  disabled={disabled}
-                  onClick={() => onGrainChange(option.value)}
-                >
-                  {option.label}
-                </button>
-              ))}
+              {TEXTURE_OPTIONS.map((option) => {
+                const isActive = Math.abs(filters.textureAmount - option.textureAmount) <= 0.12;
+
+                return (
+                  <button
+                    key={option.label}
+                    className={isActive ? 'segment-button segment-button-active' : 'segment-button'}
+                    disabled={disabled}
+                    onClick={() =>
+                      onFiltersChange({
+                        ...filters,
+                        textureAmount: option.textureAmount,
+                        grainAmount: option.grainAmount,
+                      })
+                    }
+                  >
+                    {option.label}
+                  </button>
+                );
+              })}
             </div>
           </div>
 
@@ -73,7 +87,7 @@ export function StylePanel({
             <p className="control-label mb-2">Palette Preview</p>
             <div className="palette-preview">
               {STYLE_PRESETS.map((preset) => (
-                <ColorStrip key={preset.id} stops={preset.filters.gradientStops} />
+                <ColorStrip key={preset.id} palette={preset.palette} />
               ))}
             </div>
           </div>
@@ -100,10 +114,18 @@ function SidebarSection({
   );
 }
 
-export function ColorStrip({ stops }: { stops: GradientStop[] }) {
-  const gradient = `linear-gradient(90deg, ${stops
-    .map((stop) => `rgb(${stop.color.join(' ')}) ${Math.round(stop.at * 100)}%`)
+export function ColorStrip({ palette }: { palette: string[] }) {
+  const percentageStep = palette.length > 1 ? 100 / (palette.length - 1) : 100;
+  const gradient = `linear-gradient(90deg, ${palette
+    .map((color, index) => `${color} ${Math.round(index * percentageStep)}%`)
     .join(', ')})`;
 
   return <span aria-hidden="true" className="color-strip" style={{ background: gradient }} />;
+}
+
+function formatFamily(family: StylePreset['family']) {
+  return family
+    .split('-')
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ');
 }

@@ -206,7 +206,7 @@ select:disabled {
 .preset-card {
   display: grid;
   width: 100%;
-  min-height: 4.5rem;
+  min-height: 5.15rem;
   grid-template-columns: 3.6rem minmax(0, 1fr) 1.2rem;
   align-items: center;
   gap: 0.75rem;
@@ -233,6 +233,48 @@ select:disabled {
 
 .preset-card:disabled {
   opacity: 0.44;
+}
+
+.preset-title-row {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.82rem;
+  line-height: 1.1;
+}
+
+.family-badge {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.06);
+  padding: 0.14rem 0.42rem;
+  color: rgb(212 212 212);
+  font-size: 0.56rem;
+  font-weight: 760;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.preset-card-active .family-badge {
+  border-color: rgb(251 146 60 / 0.34);
+  background: rgb(251 146 60 / 0.13);
+  color: rgb(255 237 213);
+}
+
+.preset-description {
+  display: block;
+  margin-top: 0.32rem;
+  overflow: hidden;
+  color: rgb(163 163 163);
+  font-size: 0.66rem;
+  line-height: 1.25;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .preset-thumb {
@@ -401,6 +443,43 @@ select:disabled {
   margin: 0.9rem 0 0;
   color: rgb(163 163 163);
   font-size: 0.78rem;
+}
+
+.video-controls {
+  display: grid;
+  width: min(36rem, 100%);
+  grid-template-columns: auto minmax(8rem, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.9rem;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 0.5rem;
+  background: rgb(28 28 28 / 0.9);
+  padding: 0.55rem 0.7rem;
+  box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.28);
+}
+
+.video-controls input {
+  width: 100%;
+  accent-color: rgb(249 115 22);
+}
+
+.video-controls span {
+  color: rgb(212 212 212);
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.video-play-button {
+  min-height: 2rem;
+  border: 1px solid rgb(251 146 60 / 0.45);
+  border-radius: 0.35rem;
+  background: rgb(73 44 24);
+  padding: 0 0.8rem;
+  color: rgb(255 237 213);
+  font-size: 0.76rem;
+  font-weight: 720;
 }
 
 .inspector-section {

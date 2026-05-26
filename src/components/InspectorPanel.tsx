@@ -32,7 +32,6 @@ export function InspectorPanel({
   onExport,
 }: InspectorPanelProps) {
   const ratio = getAspectRatioValue(aspectRatio);
-  const maxCornerRadius = Math.floor(Math.min(panel.width, panel.height) / 2);
 
   return (
     <aside className="app-sidebar app-sidebar-right">
@@ -83,58 +82,43 @@ export function InspectorPanel({
       <InspectorSection title="Filter" defaultOpen>
         <div className="space-y-4">
           <Control
-            label="Posterization"
-            value={filters.posterizeLevels}
-            min={2}
-            max={8}
-            step={1}
-            disabled={disabled}
-            onChange={(posterizeLevels) => onFiltersChange({ ...filters, posterizeLevels })}
-          />
-          <Control
-            label="Grain"
-            value={filters.grain}
+            label="Intensity"
+            value={filters.paletteStrength}
             min={0}
-            max={80}
-            step={1}
-            disabled={disabled}
-            onChange={(grain) => onFiltersChange({ ...filters, grain })}
-          />
-          <Control
-            label="Contrast"
-            value={filters.contrast}
-            min={0.7}
-            max={2}
-            step={0.05}
-            disabled={disabled}
-            onChange={(contrast) => onFiltersChange({ ...filters, contrast })}
-          />
-          <Control
-            label="Saturation"
-            value={filters.saturation}
-            min={0}
-            max={2}
-            step={0.05}
-            disabled={disabled}
-            onChange={(saturation) => onFiltersChange({ ...filters, saturation })}
-          />
-          <Control
-            label="Blur"
-            value={filters.blur}
-            min={0}
-            max={2}
-            step={0.1}
-            disabled={disabled}
-            onChange={(blur) => onFiltersChange({ ...filters, blur })}
-          />
-          <Control
-            label="Overlay Opacity"
-            value={filters.opacity}
-            min={0.1}
             max={1}
-            step={0.05}
+            step={0.02}
             disabled={disabled}
-            onChange={(opacity) => onFiltersChange({ ...filters, opacity })}
+            onChange={(paletteStrength) => onFiltersChange({ ...filters, paletteStrength })}
+          />
+          <Control
+            label="Texture Amount"
+            value={filters.textureAmount}
+            min={0}
+            max={0.8}
+            step={0.02}
+            disabled={disabled}
+            onChange={(textureAmount) =>
+              onFiltersChange({
+                ...filters,
+                texture: filters.texture === 'none' && textureAmount > 0 ? 'grain' : filters.texture,
+                textureAmount,
+              })
+            }
+          />
+          <Control
+            label="Outline Amount"
+            value={filters.edgeStrength}
+            min={0}
+            max={1}
+            step={0.02}
+            disabled={disabled}
+            onChange={(edgeStrength) =>
+              onFiltersChange({
+                ...filters,
+                outlineMode: filters.outlineMode === 'none' && edgeStrength > 0 ? 'soft' : filters.outlineMode,
+                edgeStrength,
+              })
+            }
           />
         </div>
       </InspectorSection>
@@ -164,15 +148,113 @@ export function InspectorPanel({
       </InspectorSection>
 
       <InspectorSection title="Advanced" defaultOpen={false}>
-        <Control
-          label="Corner Radius"
-          value={panel.cornerRadius}
-          min={0}
-          max={maxCornerRadius}
-          step={1}
-          disabled={disabled}
-          onChange={(cornerRadius) => onPanelChange({ ...panel, cornerRadius })}
-        />
+        <div className="space-y-4">
+          <Control
+            label="Posterization"
+            value={filters.posterizeLevels}
+            min={2}
+            max={12}
+            step={1}
+            disabled={disabled}
+            onChange={(posterizeLevels) => onFiltersChange({ ...filters, posterizeLevels })}
+          />
+          <Control
+            label="Smoothing"
+            value={filters.smoothing}
+            min={0}
+            max={1}
+            step={0.02}
+            disabled={disabled}
+            onChange={(smoothing) => onFiltersChange({ ...filters, smoothing })}
+          />
+          <Control
+            label="Edge Threshold"
+            value={filters.edgeThreshold}
+            min={0}
+            max={0.8}
+            step={0.02}
+            disabled={disabled}
+            onChange={(edgeThreshold) => onFiltersChange({ ...filters, edgeThreshold })}
+          />
+          <Control
+            label="Contrast"
+            value={filters.contrast}
+            min={0.5}
+            max={2}
+            step={0.05}
+            disabled={disabled}
+            onChange={(contrast) => onFiltersChange({ ...filters, contrast })}
+          />
+          <Control
+            label="Saturation"
+            value={filters.saturation}
+            min={0}
+            max={2}
+            step={0.05}
+            disabled={disabled}
+            onChange={(saturation) => onFiltersChange({ ...filters, saturation })}
+          />
+          <Control
+            label="Blur"
+            value={filters.blur}
+            min={0}
+            max={1.2}
+            step={0.02}
+            disabled={disabled}
+            onChange={(blur) => onFiltersChange({ ...filters, blur })}
+          />
+          <Control
+            label="Opacity"
+            value={filters.opacity}
+            min={0.1}
+            max={1}
+            step={0.02}
+            disabled={disabled}
+            onChange={(opacity) => onFiltersChange({ ...filters, opacity })}
+          />
+          <Control
+            label="Gamma"
+            value={filters.gamma}
+            min={0.6}
+            max={1.6}
+            step={0.02}
+            disabled={disabled}
+            onChange={(gamma) => onFiltersChange({ ...filters, gamma })}
+          />
+          <Control
+            label="Bloom"
+            value={filters.bloom}
+            min={0}
+            max={0.5}
+            step={0.02}
+            disabled={disabled}
+            onChange={(bloom) => onFiltersChange({ ...filters, bloom })}
+          />
+          <Control
+            label="Halftone Size"
+            value={filters.halftoneSize}
+            min={0}
+            max={14}
+            step={1}
+            disabled={disabled}
+            onChange={(halftoneSize) =>
+              onFiltersChange({
+                ...filters,
+                texture: halftoneSize > 0 ? 'halftone' : filters.texture,
+                halftoneSize,
+              })
+            }
+          />
+          <Control
+            label="Pixelate"
+            value={filters.pixelate}
+            min={0}
+            max={18}
+            step={1}
+            disabled={disabled}
+            onChange={(pixelate) => onFiltersChange({ ...filters, pixelate })}
+          />
+        </div>
       </InspectorSection>
     </aside>
   );

@@ -1,9 +1,13 @@
-export type LoadedImage = {
-  element: HTMLImageElement;
+export type LoadedMedia = {
+  kind: 'image' | 'video';
+  element: HTMLImageElement | HTMLVideoElement;
   name: string;
   width: number;
   height: number;
+  objectUrl?: string;
 };
+
+export type LoadedImage = LoadedMedia;
 
 export type Size = {
   width: number;
@@ -18,28 +22,8 @@ export type PanelRect = {
   cornerRadius: number;
 };
 
-export type RGB = [number, number, number];
-
-export type GradientStop = {
-  at: number;
-  color: RGB;
-};
-
-export type FilterSettings = {
-  posterizeLevels: number;
-  grain: number;
-  contrast: number;
-  saturation: number;
-  opacity: number;
-  blur: number;
-  gradientStops: GradientStop[];
-};
-
-export type StylePreset = {
-  id: string;
-  name: string;
-  filters: FilterSettings;
-};
+export type { OutlineMode, StyleFamily, StylePreset, TextureType } from './lib/filters/types';
+export type { StylePreset as FilterSettings } from './lib/filters/types';
 
 export type AspectRatioId = 'free' | '4:5' | '3:4' | '9:16' | '1:1';
 
