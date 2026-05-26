@@ -1,4 +1,4 @@
-import { Download } from 'lucide-react';
+import { Download, FileVideo } from 'lucide-react';
 import { useState } from 'react';
 import { MIN_PANEL_SIZE } from '../lib/imageUtils';
 import { ASPECT_RATIO_OPTIONS, EXPORT_SCALE_OPTIONS, getAspectRatioValue } from '../lib/presets';
@@ -11,11 +11,15 @@ type InspectorPanelProps = {
   exportScale: ExportScale;
   stageSize: Size;
   disabled: boolean;
+  hasVideo: boolean;
+  isExportingVideo: boolean;
+  videoExportProgress: number;
   onPanelChange: (panel: PanelRect) => void;
   onFiltersChange: (filters: FilterSettings) => void;
   onAspectRatioChange: (aspectRatio: AspectRatioId) => void;
   onExportScaleChange: (scale: ExportScale) => void;
   onExport: () => void;
+  onExportVideo: () => void;
 };
 
 export function InspectorPanel({
@@ -25,11 +29,15 @@ export function InspectorPanel({
   exportScale,
   stageSize,
   disabled,
+  hasVideo,
+  isExportingVideo,
+  videoExportProgress,
   onPanelChange,
   onFiltersChange,
   onAspectRatioChange,
   onExportScaleChange,
   onExport,
+  onExportVideo,
 }: InspectorPanelProps) {
   const ratio = getAspectRatioValue(aspectRatio);
 
@@ -144,6 +152,20 @@ export function InspectorPanel({
             <Download size={17} />
             Export PNG
           </button>
+          {hasVideo ? (
+            <>
+              <button className="export-action export-action-secondary" disabled={disabled || isExportingVideo} onClick={onExportVideo}>
+                <FileVideo size={17} />
+                {isExportingVideo ? 'Exporting Video' : 'Export Video'}
+              </button>
+              {isExportingVideo ? (
+                <div className="export-progress">
+                  <span style={{ width: `${Math.round(videoExportProgress * 100)}%` }} />
+                </div>
+              ) : null}
+              <p className="export-note">Video export downloads a WebM file.</p>
+            </>
+          ) : null}
         </div>
       </InspectorSection>
 

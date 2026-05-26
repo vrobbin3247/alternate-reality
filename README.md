@@ -15,7 +15,7 @@ A small web-based media stylizer for creating a rounded rectangular poster-panel
 - Lock the panel to common aspect ratios: Free, 4:5, 3:4, 9:16, and 1:1.
 - Move and size the panel with quick placement buttons.
 - Adjust intensity, texture, outline amount, panel size, and advanced filter stages.
-- Export the composed result at Original, 2x, or 4x scale without editor handles or selection outlines.
+- Export the composed result as PNG or export uploaded videos as WebM without editor handles or selection outlines.
 
 ## Tech Stack
 
@@ -54,6 +54,7 @@ npm run preview
 6. Use the floating canvas toolbar for quick layout and aspect ratio changes.
 7. Fine-tune panel, filter, and export settings in the right inspector.
 8. Click `Export PNG` to download the current canvas composition or current video frame.
+9. For videos, click `Export Video` to render the full stylized video as a WebM file.
 
 ## Filter Engine
 
@@ -81,7 +82,7 @@ Included presets:
 ## MVP Limits
 
 - One still image or video at a time.
-- Video export is current-frame PNG only, not rendered video output yet.
+- Video export renders WebM in-browser through `MediaRecorder`; MP4 export is not supported yet.
 - One editable panel.
 - Export hides editor handles and re-renders the stylized crop for the selected export scale.
 - No backend, database, authentication, AI generation, or WebGL shader pipeline.

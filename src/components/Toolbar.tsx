@@ -1,16 +1,27 @@
-import { Download, FolderOpen, RotateCcw } from 'lucide-react';
+import { Download, FileVideo, FolderOpen, RotateCcw } from 'lucide-react';
 import { useRef } from 'react';
 
 type ToolbarProps = {
   mediaName?: string;
   mediaKind?: 'image' | 'video';
   hasMedia: boolean;
+  isExportingVideo: boolean;
   onUpload: (file: File) => void;
   onResetPanel: () => void;
   onExport: () => void;
+  onExportVideo: () => void;
 };
 
-export function Toolbar({ mediaName, mediaKind, hasMedia, onUpload, onResetPanel, onExport }: ToolbarProps) {
+export function Toolbar({
+  mediaName,
+  mediaKind,
+  hasMedia,
+  isExportingVideo,
+  onUpload,
+  onResetPanel,
+  onExport,
+  onExportVideo,
+}: ToolbarProps) {
   const inputRef = useRef<HTMLInputElement | null>(null);
 
   return (
@@ -49,6 +60,12 @@ export function Toolbar({ mediaName, mediaKind, hasMedia, onUpload, onResetPanel
           <Download size={16} />
           Export PNG
         </button>
+        {mediaKind === 'video' ? (
+          <button className="editor-button editor-button-primary" disabled={!hasMedia || isExportingVideo} onClick={onExportVideo}>
+            <FileVideo size={16} />
+            {isExportingVideo ? 'Exporting' : 'Export Video'}
+          </button>
+        ) : null}
       </div>
     </header>
   );

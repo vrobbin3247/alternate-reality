@@ -5,7 +5,7 @@ import { FloatingCanvasToolbar } from './components/FloatingCanvasToolbar';
 import { InspectorPanel } from './components/InspectorPanel';
 import { StylePanel } from './components/StylePanel';
 import { Toolbar } from './components/Toolbar';
-import { exportStageAsPng } from './lib/exportCanvas';
+import { exportStageAsPng, exportVideoAsWebm } from './lib/exportCanvas';
 import {
   clampPanelWithAspectRatio,
   getDefaultPanel,
@@ -43,6 +43,8 @@ function App() {
   const [showEditorChrome, setShowEditorChrome] = useState(true);
   const [filterRenderScale, setFilterRenderScale] = useState(1);
   const [videoState, setVideoState] = useState<VideoState>({ currentTime: 0, duration: 0, paused: true });
+  const [isExportingVideo, setIsExportingVideo] = useState(false);
+  const [videoExportProgress, setVideoExportProgress] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
   const updatePanel = useCallback(
@@ -186,6 +188,33 @@ function App() {
     }
   }, [exportScale]);
 
+  const handleExportVideo = useCallback(async () => {
+    if (!image || image.kind !== 'video' || stageSize.width === 0 || stageSize.height === 0) {
+      return;
+    }
+
+    setError(null);
+    setShowEditorChrome(false);
+    setIsExportingVideo(true);
+
+    try {
+      await exportVideoAsWebm({
+        media: image,
+        panel,
+        stageSize,
+        filters,
+        exportScale,
+        filename: `${removeFileExtension(image.name)}-alternate-reality.webm`,
+        onProgress: setVideoExportProgress,
+      });
+    } catch (exportError) {
+      setError(exportError instanceof Error ? exportError.message : 'Could not export that video.');
+    } finally {
+      setIsExportingVideo(false);
+      setShowEditorChrome(true);
+    }
+  }, [exportScale, filters, image, panel, stageSize]);
+
   const handlePresetSelect = useCallback((preset: StylePreset) => {
     setFilters(clonePreset(preset));
     setActivePresetId(preset.id);
@@ -217,9 +246,11 @@ function App() {
         mediaName={image?.name}
         mediaKind={image?.kind}
         hasMedia={Boolean(image)}
+        isExportingVideo={isExportingVideo}
         onUpload={handleUpload}
         onResetPanel={handleResetPanel}
         onExport={handleExport}
+        onExportVideo={handleExportVideo}
       />
 
       {error ? (
@@ -274,11 +305,15 @@ function App() {
           exportScale={exportScale}
           stageSize={stageSize}
           disabled={!image}
+          hasVideo={image?.kind === 'video'}
+          isExportingVideo={isExportingVideo}
+          videoExportProgress={videoExportProgress}
           onPanelChange={updatePanel}
           onFiltersChange={setFilters}
           onAspectRatioChange={handleAspectRatioChange}
           onExportScaleChange={setExportScale}
           onExport={handleExport}
+          onExportVideo={handleExportVideo}
         />
       </div>
     </main>
@@ -365,4 +400,8 @@ function formatTime(value: number) {
   const minutes = Math.floor(safeValue / 60);
   const seconds = Math.floor(safeValue % 60);
   return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+}
+
+function removeFileExtension(filename: string) {
+  return filename.replace(/\.[^/.]+$/, '');
 }
