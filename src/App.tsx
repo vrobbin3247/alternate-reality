@@ -26,7 +26,7 @@ import type {
 } from './types';
 
 const INITIAL_STAGE_SIZE: Size = { width: 0, height: 0 };
-const INITIAL_PANEL: PanelRect = { x: 0, y: 0, width: 240, height: 340, cornerRadius: 22 };
+const INITIAL_PANEL: PanelRect = { x: 0, y: 0, width: 240, height: 340 };
 const INITIAL_FILTERS: FilterSettings = clonePreset(INITIAL_PRESET);
 
 function App() {

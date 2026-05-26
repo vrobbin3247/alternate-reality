@@ -19,7 +19,6 @@ export type PanelRect = {
   y: number;
   width: number;
   height: number;
-  cornerRadius: number;
 };
 
 export type { OutlineMode, StyleFamily, StylePreset, TextureType } from './lib/filters/types';

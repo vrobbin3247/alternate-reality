@@ -179,7 +179,7 @@ export function EditorCanvas({
           <div className="max-w-xs text-center">
             <div className="mx-auto mb-4 h-16 w-16 rounded-full border border-white/10 bg-neutral-900" />
             <p className="text-sm font-medium text-white">Upload media to start</p>
-            <p className="mt-2 text-xs leading-5 text-neutral-500">The editor will place one rounded stylized panel over it.</p>
+            <p className="mt-2 text-xs leading-5 text-neutral-500">The editor will place one stylized panel over it.</p>
           </div>
         </div>
       ) : (
@@ -195,14 +195,7 @@ export function EditorCanvas({
                   x={constrainedPanel.x}
                   y={constrainedPanel.y}
                   clipFunc={(context) => {
-                    roundedRectPath(
-                      context,
-                      0,
-                      0,
-                      constrainedPanel.width,
-                      constrainedPanel.height,
-                      constrainedPanel.cornerRadius,
-                    );
+                    context.rect(0, 0, constrainedPanel.width, constrainedPanel.height);
                   }}
                 >
                   <KonvaImage
@@ -225,7 +218,6 @@ export function EditorCanvas({
                     y={constrainedPanel.y}
                     width={constrainedPanel.width}
                     height={constrainedPanel.height}
-                    cornerRadius={constrainedPanel.cornerRadius}
                     draggable={showEditorChrome}
                     fill={showEditorChrome ? 'rgba(255,255,255,0.01)' : 'rgba(255,255,255,0)'}
                     stroke={showEditorChrome ? 'rgba(255,255,255,0.86)' : undefined}
@@ -298,37 +290,6 @@ export function EditorCanvas({
       )}
     </section>
   );
-}
-
-type PathContext = {
-  beginPath: () => void;
-  moveTo: (x: number, y: number) => void;
-  lineTo: (x: number, y: number) => void;
-  quadraticCurveTo: (cpx: number, cpy: number, x: number, y: number) => void;
-  closePath: () => void;
-};
-
-function roundedRectPath(
-  context: PathContext,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-) {
-  const safeRadius = Math.min(radius, width / 2, height / 2);
-
-  context.beginPath();
-  context.moveTo(x + safeRadius, y);
-  context.lineTo(x + width - safeRadius, y);
-  context.quadraticCurveTo(x + width, y, x + width, y + safeRadius);
-  context.lineTo(x + width, y + height - safeRadius);
-  context.quadraticCurveTo(x + width, y + height, x + width - safeRadius, y + height);
-  context.lineTo(x + safeRadius, y + height);
-  context.quadraticCurveTo(x, y + height, x, y + height - safeRadius);
-  context.lineTo(x, y + safeRadius);
-  context.quadraticCurveTo(x, y, x + safeRadius, y);
-  context.closePath();
 }
 
 function useDebouncedValue<T>(value: T, delay: number) {

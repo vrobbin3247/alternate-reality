@@ -1,12 +1,12 @@
 # Alternate Reality
 
-A small web-based media stylizer for creating a rounded rectangular poster-panel effect over an uploaded image or video frame.
+A small web-based media stylizer for creating a rectangular poster-panel effect over an uploaded image or video frame.
 
 ## Features
 
 - Upload a local image or video.
 - Preview it on a Konva canvas.
-- Move and resize one rounded rectangular art panel.
+- Move and resize one rectangular art panel.
 - Stylize only the image crop inside that panel with a modular Canvas 2D filter pipeline.
 - Play and scrub uploaded videos while the stylized panel updates from the current frame.
 - Apply 16 built-in style presets across poster, duotone, painterly, ink, watercolor, comic, pixel, blueprint, and film families.

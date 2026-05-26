@@ -88,7 +88,6 @@ export function getDefaultPanel(stage: Size): PanelRect {
       y: Math.round(stage.height * 0.18),
       width,
       height,
-      cornerRadius: 22,
     },
     stage,
   );
@@ -103,13 +102,8 @@ export function clampPanelToBounds(panel: PanelRect, bounds: Size): PanelRect {
   const height = clamp(Math.round(panel.height), MIN_PANEL_SIZE, Math.max(MIN_PANEL_SIZE, bounds.height));
   const x = clamp(Math.round(panel.x), 0, Math.max(0, bounds.width - width));
   const y = clamp(Math.round(panel.y), 0, Math.max(0, bounds.height - height));
-  const cornerRadius = clamp(
-    Math.round(panel.cornerRadius),
-    0,
-    Math.floor(Math.min(width, height) / 2),
-  );
 
-  return { x, y, width, height, cornerRadius };
+  return { x, y, width, height };
 }
 
 export function clampPanelWithAspectRatio(
@@ -236,9 +230,6 @@ export function scalePanel(panel: PanelRect, from: Size, to: Size): PanelRect {
       y: Math.round((panel.y / from.height) * to.height),
       width: Math.round((panel.width / from.width) * to.width),
       height: Math.round((panel.height / from.height) * to.height),
-      cornerRadius: Math.round(
-        (panel.cornerRadius / Math.min(from.width, from.height)) * Math.min(to.width, to.height),
-      ),
     },
     to,
   );

@@ -206,7 +206,6 @@ function drawVideoFrame({
     y: panel.y * exportScale,
     width: panel.width * exportScale,
     height: panel.height * exportScale,
-    cornerRadius: panel.cornerRadius * exportScale,
   };
 
   context.clearRect(0, 0, outputWidth, outputHeight);
@@ -226,7 +225,8 @@ function drawVideoFrame({
   }
 
   context.save();
-  roundedRectPath(context, outputPanel.x, outputPanel.y, outputPanel.width, outputPanel.height, outputPanel.cornerRadius);
+  context.beginPath();
+  context.rect(outputPanel.x, outputPanel.y, outputPanel.width, outputPanel.height);
   context.clip();
   context.globalAlpha = filters.opacity;
   context.drawImage(filteredCrop, outputPanel.x, outputPanel.y, outputPanel.width, outputPanel.height);
@@ -276,27 +276,4 @@ function seekVideo(video: HTMLVideoElement, time: number) {
     video.addEventListener('error', handleError, { once: true });
     video.currentTime = time;
   });
-}
-
-function roundedRectPath(
-  context: CanvasRenderingContext2D,
-  x: number,
-  y: number,
-  width: number,
-  height: number,
-  radius: number,
-) {
-  const safeRadius = Math.min(radius, width / 2, height / 2);
-
-  context.beginPath();
-  context.moveTo(x + safeRadius, y);
-  context.lineTo(x + width - safeRadius, y);
-  context.quadraticCurveTo(x + width, y, x + width, y + safeRadius);
-  context.lineTo(x + width, y + height - safeRadius);
-  context.quadraticCurveTo(x + width, y + height, x + width - safeRadius, y + height);
-  context.lineTo(x + safeRadius, y + height);
-  context.quadraticCurveTo(x, y + height, x, y + height - safeRadius);
-  context.lineTo(x, y + safeRadius);
-  context.quadraticCurveTo(x, y, x + safeRadius, y);
-  context.closePath();
 }
